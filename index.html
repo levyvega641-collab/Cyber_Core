@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;600;700&family=UnifrakturMaguntia&family=MedievalSharp&display=swap" rel="stylesheet">
+    <title>Cyber_Core v4.9.9</title>
+    <style>
+        @font-face {
+            font-family: "Celtica";
+            src: url("https://db.onlinewebfonts.com/t/9589d493af8db8ef83f8ecd52fa76b24.woff2") format("woff2"),
+                 url("https://db.onlinewebfonts.com/t/9589d493af8db8ef83f8ecd52fa76b24.woff") format("woff"),
+                 url("https://db.onlinewebfonts.com/t/9589d493af8db8ef83f8ecd52fa76b24.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+        }
+        /* ============================================================
+           TOKENS — Gótico / Luxury Vault
+           bg-void:       #0a0705
+           bg-surface:    #150d0c
+           blood:         #5c0f16
+           ember:         #b8452c
+           gold:          #c9a24b
+           gold-bright:   #e8c876
+           bone:          #e9e2d2
+           ============================================================ */
+        * { box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            --line-color: #c9a24b;
+            background:
+                radial-gradient(ellipse at 50% -15%, rgba(92,15,22,0.45), transparent 55%),
+                radial-gradient(ellipse at 50% 115%, rgba(92,15,22,0.35), transparent 55%),
+                radial-gradient(ellipse at 15% 50%, rgba(40,10,10,0.4), transparent 60%),
+                radial-gradient(ellipse at 85% 50%, rgba(40,10,10,0.4), transparent 60%),
+                linear-gradient(180deg, #0c0806, #050302 60%, #030201);
+            color: #e9e2d2;
+            font-family: 'Celtica', 'Cormorant Garamond', serif;
+            margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+            overscroll-behavior-y: none;
+            position: relative;
+        }
+        /* subtle film-grain for a premium, non-flat dark surface */
+        body::after {
+            content: '';
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            opacity: 0.05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .app-container {
+            width: 100vw; height: 100dvh; display: flex; flex-direction: column; padding: 14px; position: relative;
+            z-index: 1;
+        }
+        .app-container > * { position: relative; z-index: 1; }
+
+        /* fine vignette + grain-like border frame */
+        .app-container::before {
+            content: '';
+            position: absolute; inset: 6px;
+            border: 1px solid rgba(201,162,75,0.18);
+            border-radius: 14px;
+            background: rgba(12,8,7,0.42);
+            backdrop-filter: blur(22px) saturate(130%);
+            -webkit-backdrop-filter: blur(22px) saturate(130%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 20px 60px rgba(0,0,0,0.55);
+            pointer-events: none; z-index: 0;
+        }
+
+        input, button, .note-title, a, span { font-family: 'Celtica', 'Cormorant Garamond', serif; }
+        .display-face { font-family: 'Celtica', cursive; }
+        .label-face { font-family: 'Celtica', serif; letter-spacing: 0.12em; }
+
+        /* ---------------- MENU ---------------- */
+        .menu-grid { display: flex; align-items: center; justify-content: center; height: 100%; }
+        .fire-btn-large {
+            position: relative;
+            background: linear-gradient(180deg, #241412 0%, #150d0c 60%, #0d0808 100%);
+            color: #e8c876;
+            border: 1px solid #c9a24b;
+            box-shadow:
+                0 0 0 1px rgba(0,0,0,0.6),
+                0 0 24px rgba(184,69,44,0.25),
+                inset 0 1px 0 rgba(255,255,255,0.04);
+            padding: 46px 20px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 2.1rem;
+            letter-spacing: 0.18em;
+            border-radius: 4px;
+            font-family: 'Celtica', serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: box-shadow 0.35s ease, transform 0.2s ease;
+        }
+        .fire-btn-large::before,
+        .fire-btn-large::after {
+            content: ''; position: absolute; width: 14px; height: 14px;
+            border: 1px solid #c9a24b; opacity: 0.7;
+        }
+        .fire-btn-large::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+        .fire-btn-large::after  { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+        .fire-btn-large:active {
+            box-shadow:
+                0 0 0 1px rgba(0,0,0,0.6),
+                0 0 40px rgba(184,69,44,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.06);
+            transform: scale(0.98);
+        }
+        .skull-mark {
+            display: inline-block;
+            font-size: 2.1em;
+            color: #e8c876;
+            cursor: pointer;
+            text-shadow:
+                0 0 6px rgba(184,69,44,0.9),
+                0 0 16px rgba(184,69,44,0.55),
+                0 1px 0 #3a0a0f;
+            filter: drop-shadow(0 0 4px rgba(0,0,0,0.6));
+            transition: transform 0.05s linear, text-shadow 0.2s ease, color 0.2s ease;
+        }
+        .skull-mark:active,
+        #inject-btn:active .skull-mark {
+            transform: scale(2.4);
+            color: #ffde8a;
+            text-shadow: 0 0 15px #5c0f16, 0 0 30px #b8452c, 0 0 8px #e8c876;
+            z-index: 9999;
+        }
+
+        /* ---------------- FOLDER VIEW ---------------- */
+        #folder-view { display: flex; flex-direction: column; height: 100%; flex: 1; overflow: hidden; }
+
+        /* ---------------- TITLE + LENS-FLARE LINE ---------------- */
+        .folder-title { text-align: center; margin-bottom: 16px; }
+        .folder-title .title-text {
+            font-size: 1.7rem; letter-spacing: 0.1em;
+            background: linear-gradient(90deg, #7a5a1c 0%, #c9a24b 22%, #fffbe6 45%, #ffffff 50%, #fffbe6 55%, #c9a24b 78%, #7a5a1c 100%);
+            background-size: 260% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 6px rgba(232,200,118,0.5)) drop-shadow(0 1px 0 rgba(0,0,0,0.6));
+            animation: shimmer-sweep 3.6s ease-in-out infinite;
+        }
+        .title-line { position: relative; height: 34px; margin-top: 4px; }
+        .title-line-bar {
+            position: absolute; top: 50%; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--line-color), transparent);
+            transform: translateY(-50%);
+        }
+        .flare-glow {
+            position: absolute; top: 50%; left: 50%; width: 64px; height: 64px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--line-color) 0%, transparent 70%);
+            filter: blur(9px);
+            transform: translate(-50%, -50%);
+            opacity: 0.55;
+            animation: flare-breathe 3.2s ease-in-out infinite;
+        }
+        .flare-ray-h, .flare-ray-v {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            opacity: 0.85;
+        }
+        .flare-ray-h { width: 90px; height: 1.5px; }
+        .flare-ray-v { width: 1.5px; height: 90px;
+            background: linear-gradient(180deg, transparent, #ffffff, transparent);
+        }
+        .flare-core {
+            position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
+            border-radius: 50%; background: #ffffff;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 6px 2px #ffffff, 0 0 18px 7px var(--line-color);
+            animation: flare-core-pulse 3.2s ease-in-out infinite;
+        }
+        @keyframes flare-breathe {
+            0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
+            50%      { opacity: 0.75; transform: translate(-50%, -50%) scale(1.15); }
+        }
+        @keyframes flare-core-pulse {
+            0%, 100% { box-shadow: 0 0 6px 2px #ffffff, 0 0 16px 6px var(--line-color); }
+            50%      { box-shadow: 0 0 9px 3px #ffffff, 0 0 24px 10px var(--line-color); }
+        }
+
+        .note-form {
+            border: 1px solid rgba(201,162,75,0.35);
+            padding: 16px; border-radius: 6px; margin-bottom: 14px;
+            background: rgba(18,11,10,0.4);
+            backdrop-filter: blur(14px) saturate(120%);
+            -webkit-backdrop-filter: blur(14px) saturate(120%);
+            box-shadow: inset 0 0 30px rgba(92,15,22,0.15), 0 8px 24px rgba(0,0,0,0.35);
+        }
+        #note-title, #note-text {
+            width: 100%;
+            background: rgba(10,7,6,0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #e8c876;
+            border: 1px solid rgba(201,162,75,0.4);
+            border-radius: 999px;
+            padding: 12px 22px; margin: 7px 0; font-size: 1.5rem;
+            font-family: 'Celtica', serif; font-style: italic;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        #note-title::placeholder, #note-text::placeholder { color: rgba(232,200,118,0.35); font-style: italic; }
+        #note-title:focus, #note-text:focus {
+            border-color: #c9a24b;
+            box-shadow: 0 0 12px rgba(201,162,75,0.25);
+        }
+        #inject-btn {
+            position: relative;
+            background: linear-gradient(180deg, #5c0f16, #3a0a0f);
+            color: #f0e6c8;
+            width: fit-content; padding: 6px 16px;
+            margin: 0 auto;
+            line-height: 1;
+            border: 1px solid #c9a24b;
+            border-radius: 999px; font-size: 1.9rem; cursor: pointer;
+            font-family: 'Celtica', cursive; letter-spacing: 0.07em;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+            transition: filter 0.2s ease, transform 0.15s ease;
+        }
+        #inject-btn:active { filter: brightness(1.25); transform: scale(0.985); }
+
+        .shimmer-text {
+            font-family: 'Celtica', cursive !important;
+            font-size: 1.15em;
+            background: linear-gradient(90deg, #7a5a1c 0%, #c9a24b 22%, #fffbe6 45%, #ffffff 50%, #fffbe6 55%, #c9a24b 78%, #7a5a1c 100%);
+            background-size: 260% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 6px rgba(232,200,118,0.55)) drop-shadow(0 1px 0 rgba(0,0,0,0.6));
+            animation: shimmer-sweep 3.6s ease-in-out infinite;
+        }
+        @keyframes shimmer-sweep {
+            0%   { background-position: 240% 0; }
+            100% { background-position: -240% 0; }
+        }
+
+        .list-wrapper { display: flex; flex: 1; overflow: hidden; width: 100%; min-height: 0; }
+        #notes-list { flex: 1; overflow-y: auto; padding-right: 10px; -webkit-overflow-scrolling: touch; }
+        #notes-list::-webkit-scrollbar { width: 4px; }
+        #notes-list::-webkit-scrollbar-thumb { background: rgba(201,162,75,0.35); border-radius: 4px; }
+
+        .note-item {
+            position: relative;
+            border: 1px solid rgba(201,162,75,0.22);
+            padding: 14px 16px; margin-bottom: 10px; border-radius: 6px;
+            background: rgba(16,10,9,0.38);
+            backdrop-filter: blur(12px) saturate(120%);
+            -webkit-backdrop-filter: blur(12px) saturate(120%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+        .note-item::before {
+            content: ''; position: absolute; left: 0; top: 10%; bottom: 10%; width: 2px;
+            background: linear-gradient(180deg, transparent, #c9a24b, transparent);
+            opacity: 0.6;
+        }
+
+        .text-marquee {
+            display: inline-block; white-space: nowrap; animation: marquee 10s linear infinite;
+            color: #f0e6c8; font-size: 1.55rem; font-weight: 600;
+            letter-spacing: 0.03em;
+            text-shadow: 0 0 10px rgba(92,15,22,0.8);
+            font-family: 'Celtica', serif;
+        }
+        .note-link-marquee {
+            display: inline-block; white-space: nowrap; animation: marquee 8s linear infinite;
+            color: #e8c876; text-decoration: none; border-bottom: 1px dotted rgba(232,200,118,0.5);
+            font-size: 1.35rem; font-weight: 500; font-style: italic;
+        }
+        @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+
+        .action-icon {
+            font-size: 1.7rem; cursor: pointer; color: #c9a24b;
+            transition: transform 0.2s ease, text-shadow 0.2s ease, color 0.2s ease;
+            display: inline-block; user-select: none;
+        }
+        .action-icon:active { transform: scale(2.5); color: #e8c876; text-shadow: 0 0 10px #e8c876, 0 0 22px #5c0f16; }
+
+        .az-index {
+            width: 34px; display: flex; flex-direction: column; align-items: center; padding: 10px 0;
+            overflow-y: auto; font-size: 1.5rem; color: #c9a24b; font-weight: 600; height: 100%; touch-action: pan-y;
+            font-family: 'Celtica', serif;
+            border-left: 1px solid rgba(201,162,75,0.15);
+        }
+        .az-index::-webkit-scrollbar { display: none; }
+        .az-index span { cursor: pointer; padding: 7px 4px; transition: transform 0.05s linear, color 0.15s ease; display: block; }
+        .az-index span:active { transform: scale(5.5); color: #ffffff; text-shadow: 0 0 15px #5c0f16, 0 0 30px #b8452c; z-index: 9999; }
+
+        /* ---------------- DAY / NIGHT TOGGLE ---------------- */
+        #theme-toggle {
+            position: absolute; top: 16px; right: 16px; z-index: 10;
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(18,11,10,0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(201,162,75,0.4);
+            color: #e8c876; font-size: 1.6rem; cursor: pointer;
+            box-shadow: 0 0 12px rgba(201,162,75,0.2);
+            transition: box-shadow 0.2s ease;
+        }
+        #theme-toggle:active { box-shadow: 0 0 18px rgba(201,162,75,0.4); }
+        #theme-toggle span {
+            display: inline-block;
+            animation: sun-spin 6s linear infinite;
+        }
+        @keyframes sun-spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        /* ---------------- DAY THEME OVERRIDES (gold stays untouched) ---------------- */
+        body[data-theme="day"] {
+            background:
+                radial-gradient(ellipse at 50% -15%, rgba(184,69,44,0.14), transparent 55%),
+                radial-gradient(ellipse at 50% 115%, rgba(184,69,44,0.10), transparent 55%),
+                radial-gradient(ellipse at 15% 50%, rgba(92,15,22,0.08), transparent 60%),
+                radial-gradient(ellipse at 85% 50%, rgba(92,15,22,0.08), transparent 60%),
+                linear-gradient(180deg, #ece2c6, #e3d6b2 60%, #d9c9a0);
+            color: #2b1c12;
+        }
+        body[data-theme="day"] .app-container::before {
+            background: rgba(255,251,238,0.5);
+            border-color: rgba(120,80,20,0.28);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 20px 60px rgba(90,60,20,0.18);
+        }
+        body[data-theme="day"] .fire-btn-large {
+            background: linear-gradient(180deg, #fbf3da 0%, #efe2bd 60%, #e3d3a4 100%);
+            color: #5c0f16;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 0 24px rgba(184,69,44,0.15), inset 0 1px 0 rgba(255,255,255,0.6);
+        }
+        body[data-theme="day"] .title-text { filter: drop-shadow(0 0 6px rgba(184,69,44,0.35)) drop-shadow(0 1px 0 rgba(0,0,0,0.15)); }
+        body[data-theme="day"] .note-form {
+            background: rgba(255,251,238,0.5);
+            box-shadow: inset 0 0 30px rgba(184,69,44,0.06), 0 8px 24px rgba(90,60,20,0.12);
+        }
+        body[data-theme="day"] #note-title, body[data-theme="day"] #note-text {
+            background: rgba(255,251,238,0.6);
+            color: #5c0f16;
+        }
+        body[data-theme="day"] #note-title::placeholder, body[data-theme="day"] #note-text::placeholder { color: rgba(92,15,22,0.35); }
+        body[data-theme="day"] #inject-btn { color: #f0e6c8; }
+        body[data-theme="day"] .note-item {
+            background: rgba(255,251,238,0.55);
+            box-shadow: 0 2px 10px rgba(90,60,20,0.15);
+        }
+        body[data-theme="day"] .text-marquee { color: #3a1a10; text-shadow: 0 0 10px rgba(184,69,44,0.25); }
+        body[data-theme="day"] .note-link-marquee { color: #7a4a10; border-bottom-color: rgba(122,74,16,0.4); }
+        body[data-theme="day"] .az-index { color: #7a4a10; border-left-color: rgba(120,80,20,0.2); }
+        body[data-theme="day"] #note-title, body[data-theme="day"] #note-text { border-color: rgba(120,80,20,0.35); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo día/noche"><span id="theme-icon">🌙</span></button>
+        <div id="menu-view" class="menu-grid" style="display:none;">
+            <button class="fire-btn-large" onclick="openFolder('WHATSAPP')"><span class="skull-mark">☠</span>&nbsp; WHATSAPP &nbsp;<span class="skull-mark">☠</span></button>
+        </div>
+
+        <div id="folder-view" style="display:flex;">
+            <div class="folder-title">
+                <span class="title-text display-face">WHATSAPP</span>
+                <div class="title-line">
+                    <div class="title-line-bar"></div>
+                    <span class="flare-glow"></span>
+                    <span class="flare-ray-h"></span>
+                    <span class="flare-ray-v"></span>
+                    <span class="flare-core"></span>
+                </div>
+            </div>
+            <div class="note-form">
+                <input type="text" id="note-title" placeholder="Nombre...">
+                <input type="text" id="note-text" placeholder="Número/Link...">
+                <button id="inject-btn" onclick="if(!event.target.closest('.skull-mark')) saveNote()"><span class="skull-mark">☠</span> <span class="shimmer-text">Levy</span> <span class="skull-mark">☠</span></button>
+            </div>
+            <div class="list-wrapper">
+                <div id="notes-list"></div>
+                <div class="az-index" id="az-index"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let currentFolder = '', editingId = null;
+        let data = JSON.parse(localStorage.getItem('cyber_data') || '{}');
+
+        function initTheme() {
+            const saved = localStorage.getItem('cyber_theme') || 'night';
+            document.body.setAttribute('data-theme', saved);
+            document.getElementById('theme-icon').textContent = saved === 'day' ? '🌙' : '☀️';
+        }
+        function toggleTheme() {
+            const next = document.body.getAttribute('data-theme') === 'day' ? 'night' : 'day';
+            document.body.setAttribute('data-theme', next);
+            localStorage.setItem('cyber_theme', next);
+            document.getElementById('theme-icon').textContent = next === 'day' ? '🌙' : '☀️';
+        }
+        initTheme();
+        currentFolder = 'WHATSAPP';
+        renderNotes();
+
+        const azContainer = document.getElementById('az-index');
+        for (let i = 65; i <= 90; i++) {
+            let char = String.fromCharCode(i);
+            azContainer.innerHTML += `<span onclick="scrollToLetter('${char}')">${char}</span>`;
+        }
+        function openFolder(folder) {
+            currentFolder = folder;
+            document.getElementById('menu-view').style.display = 'none';
+            document.getElementById('folder-view').style.display = 'flex';
+            renderNotes();
+        }
+        function renderNotes() {
+            const list = document.getElementById('notes-list');
+            const items = (data[currentFolder] || []).sort((a,b) => a.title.localeCompare(b.title));
+            list.innerHTML = items.map(n => `
+                <div class="note-item">
+                    <div style="overflow: hidden; width: 100%; margin-bottom:8px;">
+                        <div class="text-marquee">${n.title} &nbsp;&nbsp;&nbsp;&nbsp; ${n.title}</div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div style="overflow: hidden; width: 70%;">
+                            <a href="${n.text}" target="_blank" class="note-link-marquee">${n.text} &nbsp;&nbsp;&nbsp;&nbsp; ${n.text}</a>
+                        </div>
+                        <div style="display:flex; gap: 15px;">
+                            <span onclick="editNote(${n.id})" class="action-icon">✎</span>
+                            <span onclick="delNote(${n.id})" class="action-icon">✖</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function saveNote() {
+            const title = document.getElementById('note-title').value;
+            const val = document.getElementById('note-text').value;
+            if (!title || !val) return alert("Completa ambos campos");
+            if (!data[currentFolder]) data[currentFolder] = [];
+            let finalLink = (currentFolder === 'WHATSAPP' && !val.startsWith('http')) ? 'https://wa.me/' + val : val;
+            if (editingId) {
+                const index = data[currentFolder].findIndex(n => n.id === editingId);
+                data[currentFolder][index] = { id: editingId, title, text: finalLink };
+                editingId = null;
+            } else {
+                data[currentFolder].push({ id: Date.now(), title, text: finalLink });
+            }
+            localStorage.setItem('cyber_data', JSON.stringify(data));
+            document.getElementById('note-title').value = '';
+            document.getElementById('note-text').value = '';
+            renderNotes();
+        }
+        function editNote(id) {
+            const n = data[currentFolder].find(n => n.id === id);
+            document.getElementById('note-title').value = n.title;
+            document.getElementById('note-text').value = (currentFolder === 'WHATSAPP') ? n.text.replace('https://wa.me/', '') : n.text;
+            editingId = id;
+        }
+        function delNote(id) {
+            data[currentFolder] = data[currentFolder].filter(n => n.id !== id);
+            localStorage.setItem('cyber_data', JSON.stringify(data));
+            renderNotes();
+        }
+        function scrollToLetter(char) {
+            const items = document.querySelectorAll('.note-item');
+            for (let item of items) {
+                if (item.innerText.toUpperCase().startsWith(char)) {
+                    item.scrollIntoView({ behavior: 'smooth' });
+                    break;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
